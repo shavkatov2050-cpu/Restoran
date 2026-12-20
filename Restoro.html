@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Restoran Value Chain ERP</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f3f4f6;color:#111827;font-size:15px;line-height:1.4}
+#app{max-width:720px;margin:0 auto;min-height:100vh;background:#f3f4f6;padding-bottom:20px}
+header{background:#fff;border-bottom:1px solid #e5e7eb;padding:10px 14px;position:sticky;top:0;z-index:10}
+.app-title{font-size:16px;font-weight:700;color:#111827;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.app-title::before{content:"🍽️";font-size:18px}
+.role-switcher{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.role-switcher::-webkit-scrollbar{display:none}
+.role-btn{flex:0 0 auto;padding:7px 12px;border:1px solid #e5e7eb;background:#fff;border-radius:8px;font-size:13px;font-weight:500;color:#4b5563;cursor:pointer;white-space:nowrap;transition:background .1s,border-color .1s}
+.role-btn.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.role-btn:active{transform:scale(.97)}
+main{padding:12px 14px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:14px;margin-bottom:10px}
+.card-title{font-size:14px;font-weight:600;color:#374151;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px}
+.stat-label{font-size:12px;color:#6b7280;margin-bottom:4px}
+.stat-value{font-size:20px;font-weight:700;color:#111827}
+.stat-value.green{color:#16a34a}
+.stat-value.red{color:#dc2626}
+.stat-value.blue{color:#2563eb}
+.status-list{display:flex;flex-direction:column;gap:6px}
+.status-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;font-size:14px}
+.status-item .label{color:#4b5563}
+.status-item .val{font-weight:600;color:#111827}
+.btn{display:inline-block;padding:10px 16px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;transition:background .1s;text-align:center}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:active{background:#1d4ed8}
+.btn-success{background:#16a34a;color:#fff}
+.btn-success:active{background:#15803d}
+.btn-danger{background:#dc2626;color:#fff}
+.btn-danger:active{background:#b91c1c}
+.btn-warning{background:#f59e0b;color:#fff}
+.btn-warning:active{background:#d97706}
+.btn-ghost{background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}
+.btn-ghost:active{background:#e5e7eb}
+.btn-block{display:block;width:100%}
+.btn-sm{padding:6px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tables-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.table-btn{aspect-ratio:1;border:1px solid #e5e7eb;background:#fff;border-radius:10px;font-size:14px;font-weight:600;color:#374151;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:background .1s}
+.table-btn .num{font-size:18px}
+.table-btn .lbl{font-size:10px;color:#6b7280;font-weight:500}
+.table-btn.selected{background:#2563eb;color:#fff;border-color:#2563eb}
+.table-btn.selected .lbl{color:#dbeafe}
+.table-btn.has-order{background:#fef3c7;border-color:#f59e0b}
+.table-btn.has-order .lbl{color:#92400e}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.menu-item{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:10px;cursor:pointer;transition:background .1s}
+.menu-item:active{background:#f9fafb}
+.menu-item .name{font-size:14px;font-weight:600;color:#111827;margin-bottom:2px}
+.menu-item .meta{font-size:11px;color:#6b7280;margin-bottom:6px}
+.menu-item .price{font-size:14px;font-weight:700;color:#2563eb}
+.cart{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:10px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f3f4f6;font-size:14px}
+.cart-item:last-child{border-bottom:none}
+.cart-item .ci-name{flex:1;color:#111827}
+.cart-item .ci-qty{display:flex;align-items:center;gap:8px}
+.qty-btn{width:26px;height:26px;border:1px solid #e5e7eb;background:#fff;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;color:#374151}
+.qty-btn:active{background:#f3f4f6}
+.cart-item .ci-price{font-weight:600;color:#111827;min-width:70px;text-align:right;margin-left:8px}
+.cart-total{display:flex;justify-content:space-between;padding:10px 0 6px;border-top:1px solid #e5e7eb;margin-top:6px;font-size:15px;font-weight:700}
+.note-input{width:100%;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;resize:none;margin-bottom:10px}
+.note-input:focus{outline:none;border-color:#2563eb}
+.kanban{display:flex;flex-direction:column;gap:8px}
+.order-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:0}
+.order-card.status-new{border-left:4px solid #f59e0b}
+.order-card.status-cooking{border-left:4px solid #2563eb}
+.order-card.status-ready{border-left:4px solid #16a34a}
+.order-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.order-table{font-size:15px;font-weight:700;color:#111827}
+.order-time{font-size:11px;color:#6b7280}
+.order-items{margin-bottom:8px}
+.order-item-row{display:flex;justify-content:space-between;font-size:13px;color:#374151;padding:2px 0}
+.order-note{font-size:12px;color:#dc2626;font-style:italic;margin-bottom:8px;padding:6px 8px;background:#fef2f2;border-radius:6px}
+.order-status{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:600;margin-bottom:8px}
+.os-new{background:#fef3c7;color:#92400e}
+.os-cooking{background:#dbeafe;color:#1e40af}
+.os-ready{background:#dcfce7;color:#166534}
+.os-done{background:#e5e7eb;color:#374151}
+.order-actions{display:flex;gap:6px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th,table td{padding:8px 6px;text-align:left;border-bottom:1px solid #e5e7eb}
+table th{font-weight:600;color:#6b7280;font-size:11px;text-transform:uppercase}
+table td{color:#111827}
+.low-stock{color:#dc2626;font-weight:600}
+.form-row{margin-bottom:10px}
+.form-label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:4px}
+.form-input,.form-select{width:100%;padding:9px 10px;border:1px solid #e5e7eb;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:#111827}
+.form-input:focus,.form-select:focus{outline:none;border-color:#2563eb}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.emp-card{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:8px}
+.emp-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.emp-name{font-size:15px;font-weight:600;color:#111827}
+.emp-role{font-size:12px;color:#6b7280}
+.emp-info{font-size:12px;color:#4b5563;margin-bottom:8px}
+.emp-actions{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;font-weight:600}
+.badge-active{background:#dcfce7;color:#166534}
+.badge-rest{background:#fef3c7;color:#92400e}
+.badge-fired{background:#fee2e2;color:#991b1b}
+.empty{text-align:center;padding:20px;color:#6b7280;font-size:13px}
+.section-title{font-size:16px;font-weight:700;color:#111827;margin:14px 0 10px}
+.tabs{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid #e5e7eb}
+.tab{flex:1;padding:8px;text-align:center;font-size:13px;font-weight:600;color:#6b7280;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:#2563eb;border-bottom-color:#2563eb}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.row{display:flex;gap:8px;align-items:center}
+.muted{color:#6b7280;font-size:12px}
+.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.scroll-x::-webkit-scrollbar{height:4px}
+.scroll-x::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}
+@media(max-width:380px){.tables-grid{grid-template-columns:repeat(3,1fr)}.menu-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="app-title">Restoran Value Chain ERP</div>
+    <div class="role-switcher" id="roleSwitcher"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+var tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+var ROLES = [
+  {id:'boss', label:'👔 Boshliq'},
+  {id:'waiter', label:'🧑‍🍳 Ofitsiant'},
+  {id:'chef', label:'👨‍🍳 Oshpaz'},
+  {id:'supplier', label:'📦 Ta\'minot'},
+  {id:'hr', label:'👥 HR'}
+];
+
+var MENU = [
+  {id:'osh', name:'Osh', price:35000, time:15, ing:{gosht:0.2, guruch:0.2, sabzi:0.2, yog:0.05}},
+  {id:'shashlik', name:'Shashlik', price:28000, time:12, ing:{gosht:0.3}},
+  {id:'lagmon', name:'Lag\'mon', price:32000, time:10, ing:{gosht:0.15, un:0.1, sabzavot:0.1}},
+  {id:'manti', name:'Manti', price:30000, time:15, ing:{gosht:0.15, un:0.1}},
+  {id:'chuchvara', name:'Chuchvara', price:25000, time:10, ing:{gosht:0.1, un:0.05}},
+  {id:'salat', name:'Salat', price:15000, time:5, ing:{sabzavot:0.3}},
+  {id:'non', name:'Non', price:3000, time:1, ing:{un:0.1}},
+  {id:'choy', name:'Choy', price:8000, time:3, ing:{}},
+  {id:'cola', name:'Cola', price:12000, time:1, ing:{ichimlik:1}}
+];
+
+var INVENTORY_DEFAULT = [
+  {id:'gosht', name:'Go\'sht', qty:20, unit:'kg', min:5, costPerKg:80000},
+  {id:'guruch', name:'Guruch', qty:30, unit:'kg', min:10, costPerKg:18000},
+  {id:'sabzi', name:'Sabzi', qty:15, unit:'kg', min:5, costPerKg:6000},
+  {id:'un', name:'Un', qty:40, unit:'kg', min:15, costPerKg:8000},
+  {id:'yog', name:'Yog\'', qty:10, unit:'l', min:3, costPerKg:28000},
+  {id:'sabzavot', name:'Sabzavot', qty:12, unit:'kg', min:4, costPerKg:12000},
+  {id:'ichimlik', name:'Ichimliklar', qty:24, unit:'dona', min:8, costPerKg:8000}
+];
+
+var EMPLOYEES_DEFAULT = [
+  {id:1, name:'Alisher Karimov', role:'Oshpaz', salary:6000000, phone:'+998901234567', status:'active'},
+  {id:2, name:'Dilshod Rahimov', role:'Oshpaz', salary:5500000, phone:'+998901234568', status:'active'},
+  {id:3, name:'Malika Usmonova', role:'Ofitsiant', salary:3500000, phone:'+998901234569', status:'active'},
+  {id:4, name:'Jasur Toshmatov', role:'Ofitsiant', salary:3500000, phone:'+998901234570', status:'active'},
+  {id:5, name:'Nodira Saidova', role:'Ta\'minotchi', salary:4500000, phone:'+998901234571', status:'active'},
+  {id:6, name:'Gulnora Azimova', role:'Tozalovchi', salary:2800000, phone:'+998901234572', status:'rest'}
+];
+
+var STORAGE_KEY = 'restoran_erp_v1';
+
+var state = loadState();
+var currentRole = 'boss';
+var selectedTable = null;
+var cart = [];
+var cartNote = '';
+var hrTab = 'list';
+
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (s && s.orders && s.inventory) return s;
+    }
+  } catch(e){}
+  return defaultState();
+}
+
+function defaultState(){
+  return {
+    orders: [],
+    inventory: JSON.parse(JSON.stringify(INVENTORY_DEFAULT)),
+    employees: JSON.parse(JSON.stringify(EMPLOYEES_DEFAULT)),
+    expenses: [],
+    dailyStats: {date: todayStr(), revenue:0, ordersCount:0, expenses:0},
+    nextOrderId: 1001,
+    nextEmpId: 7
+  };
+}
+
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+}
+
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+
+function ensureToday(){
+  if (state.dailyStats.date !== todayStr()){
+    state.dailyStats = {date: todayStr(), revenue:0, ordersCount:0, expenses:0};
+    saveState();
+  }
+}
+
+function resetDaily(){
+  if (!confirm('Kunlik hisobotni tozalashni xohlaysizmi?')) return;
+  state.dailyStats = {date: todayStr(), revenue:0, ordersCount:0, expenses:0};
+  state.orders = [];
+  saveState();
+  render();
+  toast('Kunlik hisobot tozalandi');
+}
+
+function loadDemo(){
+  if (!confirm('Test ma\'lumotlarni tiklashni xohlaysizmi? Hozirgi ma\'lumotlar o\'chadi.')) return;
+  state = defaultState();
+  state.orders.push({
+    id: state.nextOrderId++,
+    table: 3,
+    items: [{id:'osh', name:'Osh', qty:2, price:35000}, {id:'choy', name:'Choy', qty:2, price:8000}],
+    note: 'Osh achchiq bo\'lsin',
+    status: 'new',
+    time: Date.now(),
+    total: 86000
+  });
+  state.orders.push({
+    id: state.nextOrderId++,
+    table: 7,
+    items: [{id:'shashlik', name:'Shashlik', qty:4, price:28000}, {id:'cola', name:'Cola', qty:4, price:12000}],
+    note: '',
+    status: 'cooking',
+    time: Date.now() - 600000,
+    total: 160000
+  });
+  saveState();
+  render();
+  toast('Test ma\'lumotlar tiklandi');
+}
+
+var toastTimer = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2000);
+}
+
+function fmtMoney(n){
+  if (!n && n!==0) return '0';
+  return Number(n).toLocaleString('uz-UZ').replace(/,/g,' ') + ' so\'m';
+}
+function fmtTime(ts){
+  var d = new Date(ts);
+  var h = d.getHours(); var m = d.getMinutes();
+  return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+}
+function fmtDuration(ts){
+  var diff = Math.floor((Date.now()-ts)/60000);
+  if (diff<1) return 'hozir';
+  if (diff<60) return diff+' min oldin';
+  return Math.floor(diff/60)+' soat oldin';
+}
+
+function render(){
+  ensureToday();
+  renderRoleSwitcher();
+  var main = document.getElementById('main');
+  main.innerHTML = '';
+  if (currentRole==='boss') renderBoss(main);
+  else if (currentRole==='waiter') renderWaiter(main);
+  else if (currentRole==='chef') renderChef(main);
+  else if (currentRole==='supplier') renderSupplier(main);
+  else if (currentRole==='hr') renderHR(main);
+}
+
+function renderRoleSwitcher(){
+  var el = document.getElementById('roleSwitcher');
+  el.innerHTML = ROLES.map(function(r){
+    return '<button class="role-btn'+(r.id===currentRole?' active':'')+'" data-role="'+r.id+'">'+r.label+'</button>';
+  }).join('');
+  el.querySelectorAll('.role-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      currentRole = b.getAttribute('data-role');
+      selectedTable = null;
+      cart = [];
+      cartNote = '';
+      render();
+    });
+  });
+}
+
+function renderBoss(root){
+  var pendingKitchen = state.orders.filter(function(o){return o.status!=='done';}).length;
+  var activeEmps = state.employees.filter(function(e){return e.status==='active';}).length;
+  var lowStock = state.inventory.filter(function(i){return i.qty <= i.min;});
+  var totalRevenue = state.dailyStats.revenue;
+  var totalExpenses = state.dailyStats.expenses;
+  var profit = totalRevenue - totalExpenses;
+
+  var html = '';
+  html += '<div class="section-title">Bugungi ko\'rsatkichlar</div>';
+  html += '<div class="stats-grid">';
+  html += '<div class="stat-box"><div class="stat-label">Tushum</div><div class="stat-value green">'+fmtMoney(totalRevenue)+'</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Buyurtmalar</div><div class="stat-value blue">'+state.dailyStats.ordersCount+'</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Xarajatlar</div><div class="stat-value red">'+fmtMoney(totalExpenses)+'</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Sof foyda</div><div class="stat-value '+(profit>=0?'green':'red')+'">'+fmtMoney(profit)+'</div></div>';
+  html += '</div>';
+
+  html += '<div class="card"><div class="card-title">📊 Bo\'limlar holati</div>';
+  html += '<div class="status-list">';
+  html += '<div class="status-item"><span class="label">Oshxonada buyurtmalar</span><span class="val">'+pendingKitchen+'</span></div>';
+  html += '<div class="status-item"><span class="label">Faol xodimlar</span><span class="val">'+activeEmps+' / '+state.employees.length+'</span></div>';
+  html += '<div class="status-item"><span class="label">Ombordagi mahsulotlar</span><span class="val">'+state.inventory.length+' tur</span></div>';
+  html += '<div class="status-item"><span class="label">Kam qolgan mahsulot</span><span class="val '+(lowStock.length>0?'low-stock':'')+'">'+lowStock.length+'</span></div>';
+  html += '</div></div>';
+
+  if (lowStock.length>0){
+    html += '<div class="card"><div class="card-title">⚠️ Kam qolgan mahsulotlar</div>';
+    lowStock.forEach(function(i){
+      html += '<div class="status-item"><span class="label">'+i.name+'</span><span class="val low-stock">'+i.qty.toFixed(1)+' '+i.unit+' (min: '+i.min+')</span></div>';
+    });
+    html += '</div>';
+  }
+
+  var recent = state.orders.slice().sort(function(a,b){return b.time-a.time;}).slice(0,5);
+  if (recent.length>0){
+    html += '<div class="card"><div class="card-title">🧾 So\'nggi buyurtmalar</div>';
+    recent.forEach(function(o){
+      html += '<div class="status-item"><span class="label">#'+o.id+' · '+o.table+'-stol · '+fmtTime(o.time)+'</span><span class="val">'+fmtMoney(o.total)+'</span></div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="card"><div class="card-title">⚙️ Boshqaruv</div>';
+  html += '<div class="row" style="flex-wrap:wrap;gap:8px">';
+  html += '<button class="btn btn-ghost" id="btnResetDaily">🗑️ Kunlik tozalash</button>';
+  html += '<button class="btn btn-primary" id="btnLoadDemo">🔄 Test ma\'lumot</button>';
+  html += '</div></div>';
+
+  root.innerHTML = html;
+
+  var br = document.getElementById('btnResetDaily');
+  if (br) br.addEventListener('click', resetDaily);
+  var bd = document.getElementById('btnLoadDemo');
+  if (bd) bd.addEventListener('click', loadDemo);
+}
+
+function statusText(s){
+  if (s==='new') return 'Kutilmoqda';
+  if (s==='cooking') return 'Tayyorlanmoqda';
+  if (s==='ready') return 'Tayyor';
+  if (s==='done') return 'Topshirildi';
+  return s;
+}
+
+function renderWaiter(root){
+  var html = '';
+  html += '<div class="section-title">Stol tanlang</div>';
+  html += '<div class="tables-grid">';
+  for (var i=1;i<=12;i++){
+    var hasOrder = state.orders.some(function(o){return o.table===i && o.status!=='done';});
+    var cls = 'table-btn';
+    if (selectedTable===i) cls += ' selected';
+    else if (hasOrder) cls += ' has-order';
+    html += '<button class="'+cls+'" data-table="'+i+'"><div class="num">'+i+'</div><div class="lbl">stol</div></button>';
+  }
+  html += '</div>';
+
+  if (selectedTable){
+    html += '<div class="section-title">Menyu</div>';
+    html += '<div class="menu-grid">';
+    MENU.forEach(function(m){
+      html += '<div class="menu-item" data-menu="'+m.id+'">';
+      html += '<div class="name">'+m.name+'</div>';
+      html += '<div class="meta">⏱ '+m.time+' min</div>';
+      html += '<div class="price">'+fmtMoney(m.price)+'</div>';
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<div class="section-title">Savatcha ('+selectedTable+'-stol)</div>';
+    if (cart.length===0){
+      html += '<div class="card"><div class="empty">Savatcha bo\'sh. Taom tanlang.</div></div>';
+    } else {
+      html += '<div class="cart">';
+      var total = 0;
+      cart.forEach(function(it, idx){
+        total += it.price * it.qty;
+        html += '<div class="cart-item">';
+        html += '<div class="ci-name">'+it.name+'</div>';
+        html += '<div class="ci-qty">';
+        html += '<button class="qty-btn" data-dec="'+idx+'">−</button>';
+        html += '<span>'+it.qty+'</span>';
+        html += '<button class="qty-btn" data-inc="'+idx+'">+</button>';
+        html += '</div>';
+        html += '<div class="ci-price">'+fmtMoney(it.price*it.qty)+'</div>';
+        html += '</div>';
+      });
+      html += '<div class="cart-total"><span>Jami:</span><span>'+fmtMoney(total)+'</span></div>';
+      html += '</div>';
+
+      html += '<textarea class="note-input" id="cartNote" placeholder="Izoh (masalan: achchiq bo\'lsin)..." rows="2">'+cartNote+'</textarea>';
+      html += '<button class="btn btn-primary btn-block" id="btnSendOrder">🍳 Oshxonaga yuborish</button>';
+      html += '<button class="btn btn-ghost btn-block" style="margin-top:6px" id="btnClearCart">Savatchani tozalash</button>';
+    }
+  }
+
+  root.innerHTML = html;
+
+  root.querySelectorAll('.table-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      selectedTable = parseInt(b.getAttribute('data-table'));
+      render();
+    });
+  });
+
+  root.querySelectorAll('.menu-item').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = b.getAttribute('data-menu');
+      var m = MENU.find(function(x){return x.id===id;});
+      if (!m) return;
+      var existing = cart.find(function(c){return c.id===id;});
+      if (existing) existing.qty++;
+      else cart.push({id:m.id, name:m.name, price:m.price, qty:1});
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-inc]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var idx = parseInt(b.getAttribute('data-inc'));
+      cart[idx].qty++;
+      render();
+    });
+  });
+  root.querySelectorAll('[data-dec]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var idx = parseInt(b.getAttribute('data-dec'));
+      cart[idx].qty--;
+      if (cart[idx].qty<=0) cart.splice(idx,1);
+      render();
+    });
+  });
+
+  var noteEl = document.getElementById('cartNote');
+  if (noteEl){
+    noteEl.addEventListener('input', function(){ cartNote = noteEl.value; });
+  }
+
+  var sendBtn = document.getElementById('btnSendOrder');
+  if (sendBtn){
+    sendBtn.addEventListener('click', function(){
+      if (cart.length===0) return;
+      var needed = {};
+      cart.forEach(function(it){
+        var m = MENU.find(function(x){return x.id===it.id;});
+        if (!m || !m.ing) return;
+        Object.keys(m.ing).forEach(function(k){
+          needed[k] = (needed[k]||0) + m.ing[k] * it.qty;
+        });
+      });
+      var missing = [];
+      Object.keys(needed).forEach(function(k){
+        var inv = state.inventory.find(function(i){return i.id===k;});
+        if (!inv || inv.qty < needed[k]) missing.push(k);
+      });
+      if (missing.length>0){
+        var names = missing.map(function(k){
+          var inv = state.inventory.find(function(i){return i.id===k;});
+          return inv ? inv.name : k;
+        }).join(', ');
+        if (!confirm('Omborda yetarli emas: '+names+'. Baribir yuborasizmi?')) return;
+      }
+      Object.keys(needed).forEach(function(k){
+        var inv = state.inventory.find(function(i){return i.id===k;});
+        if (inv) inv.qty = Math.max(0, inv.qty - needed[k]);
+      });
+      var total = cart.reduce(function(s,it){return s + it.price*it.qty;},0);
+      var order = {
+        id: state.nextOrderId++,
+        table: selectedTable,
+        items: cart.map(function(c){return {id:c.id,name:c.name,qty:c.qty,price:c.price};}),
+        note: cartNote.trim(),
+        status: 'new',
+        time: Date.now(),
+        total: total
+      };
+      state.orders.push(order);
+      state.dailyStats.ordersCount++;
+      state.dailyStats.revenue += total;
+      saveState();
+      cart = [];
+      cartNote = '';
+      selectedTable = null;
+      toast('Buyurtma #'+order.id+' oshxonaga yuborildi');
+      render();
+    });
+  }
+
+  var clearBtn = document.getElementById('btnClearCart');
+  if (clearBtn){
+    clearBtn.addEventListener('click', function(){
+      cart = [];
+      cartNote = '';
+      render();
+    });
+  }
+}
+
+function renderChef(root){
+  var active = state.orders.filter(function(o){return o.status!=='done';}).sort(function(a,b){return a.time-b.time;});
+  var done = state.orders.filter(function(o){return o.status==='done';}).sort(function(a,b){return b.time-a.time;}).slice(0,5);
+
+  var html = '<div class="section-title">Faol buyurtmalar ('+active.length+')</div>';
+  if (active.length===0){
+    html += '<div class="card"><div class="empty">Hozircha buyurtmalar yo\'q</div></div>';
+  } else {
+    html += '<div class="kanban">';
+    active.forEach(function(o){ html += renderOrderCard(o); });
+    html += '</div>';
+  }
+
+  if (done.length>0){
+    html += '<div class="section-title">Topshirilgan</div>';
+    html += '<div class="kanban">';
+    done.forEach(function(o){ html += renderOrderCard(o); });
+    html += '</div>';
+  }
+
+  root.innerHTML = html;
+
+  root.querySelectorAll('[data-advance]').forEach(function(b){
+    b.addEventListener('click', function(){
+      advanceOrder(parseInt(b.getAttribute('data-advance')));
+    });
+  });
+}
+
+function renderOrderCard(o){
+  var cls = 'order-card status-'+o.status;
+  var statusCls = 'order-status os-'+o.status;
+  var html = '<div class="'+cls+'">';
+  html += '<div class="order-head">';
+  html += '<div class="order-table">🍽️ '+o.table+'-stol · #'+o.id+'</div>';
+  html += '<div class="order-time">'+fmtDuration(o.time)+'</div>';
+  html += '</div>';
+  html += '<div class="order-items">';
+  o.items.forEach(function(it){
+    html += '<div class="order-item-row"><span>'+it.name+' × '+it.qty+'</span><span>'+fmtMoney(it.price*it.qty)+'</span></div>';
+  });
+  html += '</div>';
+  if (o.note) html += '<div class="order-note">📝 '+o.note+'</div>';
+  html += '<div class="'+statusCls+'">'+statusText(o.status)+'</div>';
+  html += '<div class="order-actions">';
+  if (o.status==='new') html += '<button class="btn btn-primary btn-sm" data-advance="'+o.id+'">🔥 Tayyorlashni boshlash</button>';
+  else if (o.status==='cooking') html += '<button class="btn btn-success btn-sm" data-advance="'+o.id+'">✅ Tayyor</button>';
+  else if (o.status==='ready') html += '<button class="btn btn-warning btn-sm" data-advance="'+o.id+'">🏃 Topshirish</button>';
+  else html += '<span class="muted">Yakunlandi '+fmtTime(o.time)+'</span>';
+  html += '</div></div>';
+  return html;
+}
+
+function advanceOrder(id){
+  var o = state.orders.find(function(x){return x.id===id;});
+  if (!o) return;
+  if (o.status==='new') o.status='cooking';
+  else if (o.status==='cooking'){
+    o.status='ready';
+    toast('#'+id+' tayyor! Ofitsiantga xabar yuborildi');
+  }
+  else if (o.status==='ready'){
+    o.status='done';
+    o.doneTime = Date.now();
+    toast('#'+id+' mijozga topshirildi');
+  }
+  saveState();
+  render();
+}
+
+function renderSupplier(root){
+  var html = '<div class="section-title">Ombor qoldig\'i</div>';
+  html += '<div class="card"><div class="scroll-x"><table>';
+  html += '<thead><tr><th>Mahsulot</th><th>Qoldiq</th><th>Min</th><th>Holat</th></tr></thead><tbody>';
+  state.inventory.forEach(function(i){
+    var low = i.qty <= i.min;
+    html += '<tr>';
+    html += '<td>'+i.name+'</td>';
+    html += '<td'+(low?' class="low-stock"':'')+'>'+i.qty.toFixed(1)+' '+i.unit+'</td>';
+    html += '<td>'+i.min+' '+i.unit+'</td>';
+    html += '<td>'+(low?'<span class="low-stock">⚠ Kam</span>':'<span style="color:#16a34a">✓ Yetarli</span>')+'</td>';
+    html += '</tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  html += '<div class="section-title">Mahsulot kirim qilish</div>';
+  html += '<div class="card">';
+  html += '<div class="form-row"><label class="form-label">Mahsulot</label>';
+  html += '<select class="form-select" id="supProduct">';
+  state.inventory.forEach(function(i){
+    html += '<option value="'+i.id+'">'+i.name+' ('+i.qty.toFixed(1)+' '+i.unit+')</option>';
+  });
+  html += '</select></div>';
+  html += '<div class="form-grid">';
+  html += '<div class="form-row"><label class="form-label">Miqdor</label>';
+  html += '<input type="number" step="0.1" min="0.1" class="form-input" id="supQty" placeholder="0.0"></div>';
+  html += '<div class="form-row"><label class="form-label">Narx (so\'m)</label>';
+  html += '<input type="number" min="0" class="form-input" id="supPrice" placeholder="0"></div>';
+  html += '</div>';
+  html += '<div class="form-row"><label class="form-label">Izoh (ixtiyoriy)</label>';
+  html += '<input type="text" class="form-input" id="supNote" placeholder="Yetkazib beruvchi, partiya..."></div>';
+  html += '<button class="btn btn-success btn-block" id="btnReceive">📥 Omborga kirim qilish</button>';
+  html += '</div>';
+
+  if (state.expenses.length>0){
+    html += '<div class="section-title">So\'nggi kirimlar</div>';
+    html += '<div class="card"><div class="scroll-x"><table>';
+    html += '<thead><tr><th>Sana</th><th>Mahsulot</th><th>Miqdor</th><th>Summa</th></tr></thead><tbody>';
+    state.expenses.slice().reverse().slice(0,10).forEach(function(e){
+      html += '<tr><td>'+fmtTime(e.time)+'</td><td>'+e.productName+'</td><td>'+e.qty.toFixed(1)+' '+e.unit+'</td><td>'+fmtMoney(e.amount)+'</td></tr>';
+    });
+    html += '</tbody></table></div></div>';
+  }
+
+  root.innerHTML = html;
+
+  var btn = document.getElementById('btnReceive');
+  if (btn) btn.addEventListener('click', function(){
+    var pid = document.getElementById('supProduct').value;
+    var qty = parseFloat(document.getElementById('supQty').value);
+    var price = parseFloat(document.getElementById('supPrice').value);
+    var note = document.getElementById('supNote').value.trim();
+    if (!pid || !qty || qty<=0 || isNaN(price) || price<0){
+      toast('Mahsulot, miqdor va narxni kiriting');
+      return;
+    }
+    var inv = state.inventory.find(function(i){return i.id===pid;});
+    if (!inv) return;
+    inv.qty += qty;
+    var amount = qty * price;
+    state.dailyStats.expenses += amount;
+    state.expenses.push({
+      id: Date.now(),
+      time: Date.now(),
+      productId: pid,
+      productName: inv.name,
+      qty: qty,
+      unit: inv.unit,
+      amount: amount,
+      pricePerUnit: price,
+      note: note
+    });
+    saveState();
+    toast(inv.name+' kirim qilindi: +'+qty.toFixed(1)+' '+inv.unit);
+    render();
+  });
+}
+
+function renderHR(root){
+  var totalSalary = state.employees.filter(function(e){return e.status!=='fired';}).reduce(function(s,e){return s+e.salary;},0);
+
+  var html = '<div class="stats-grid">';
+  html += '<div class="stat-box"><div class="stat-label">Jami xodimlar</div><div class="stat-value blue">'+state.employees.length+'</div></div>';
+  html += '<div class="stat-box"><div class="stat-label">Oylik fond</div><div class="stat-value">'+fmtMoney(totalSalary)+'</div></div>';
+  html += '</div>';
+
+  html += '<div class="tabs">';
+  html += '<div class="tab'+(hrTab==='list'?' active':'')+'" data-tab="list">📋 Ro\'yxat</div>';
+  html += '<div class="tab'+(hrTab==='add'?' active':'')+'" data-tab="add">➕ Ishga olish</div>';
+  html += '</div>';
+
+  if (hrTab==='list'){
+    html += '<div class="section-title">Xodimlar</div>';
+    if (state.employees.length===0){
+      html += '<div class="card"><div class="empty">Xodimlar yo\'q</div></div>';
+    } else {
+      state.employees.forEach(function(e){
+        html += '<div class="emp-card">';
+        html += '<div class="emp-head">';
+        html += '<div><div class="emp-name">'+e.name+'</div><div class="emp-role">'+e.role+'</div></div>';
+        html += '<span class="badge badge-'+(e.status==='active'?'active':(e.status==='rest'?'rest':'fired'))+'">'+(e.status==='active'?'Faol':(e.status==='rest'?'Dam olishda':'Bo\'shatilgan'))+'</span>';
+        html += '</div>';
+        html += '<div class="emp-info">📞 '+e.phone+' · 💰 '+fmtMoney(e.salary)+'</div>';
+        html += '<div class="emp-actions">';
+        if (e.status==='active'){
+          html += '<button class="btn btn-ghost btn-sm" data-rest="'+e.id+'">🛌 Dam olish</button>';
+          html += '<button class="btn btn-danger btn-sm" data-fire="'+e.id+'">Bo\'shatish</button>';
+        } else if (e.status==='rest'){
+          html += '<button class="btn btn-success btn-sm" data-activate="'+e.id+'">✅ Faollashtirish</button>';
+          html += '<button class="btn btn-danger btn-sm" data-fire="'+e.id+'">Bo\'shatish</button>';
+        } else {
+          html += '<button class="btn btn-success btn-sm" data-activate="'+e.id+'">✅ Qayta ishga olish</button>';
+          html += '<button class="btn btn-danger btn-sm" data-delete="'+e.id+'">🗑 O\'chirish</button>';
+        }
+        html += '</div></div>';
+      });
+    }
+  } else {
+    html += '<div class="card">';
+    html += '<div class="form-row"><label class="form-label">To\'liq ism</label>';
+    html += '<input type="text" class="form-input" id="hrName" placeholder="Ism Familiya"></div>';
+    html += '<div class="form-grid">';
+    html += '<div class="form-row"><label class="form-label">Lavozim</label>';
+    html += '<select class="form-select" id="hrRole">';
+    ['Oshpaz','Ofitsiant','Ta\'minotchi','Tozalovchi','Menejer'].forEach(function(r){ html += '<option>'+r+'</option>'; });
+    html += '</select></div>';
+    html += '<div class="form-row"><label class="form-label">Oylik (so\'m)</label>';
+    html += '<input type="number" min="0" class="form-input" id="hrSalary" placeholder="0"></div>';
+    html += '</div>';
+    html += '<div class="form-row"><label class="form-label">Telefon</label>';
+    html += '<input type="tel" class="form-input" id="hrPhone" placeholder="+998XXXXXXXXX"></div>';
+    html += '<button class="btn btn-success btn-block" id="btnHire">✅ Ishga olish</button>';
+    html += '</div>';
+  }
+
+  root.innerHTML = html;
+
+  root.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      hrTab = t.getAttribute('data-tab');
+      render();
+    });
+  });
+
+  root.querySelectorAll('[data-rest]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = parseInt(b.getAttribute('data-rest'));
+      var e = state.employees.find(function(x){return x.id===id;});
+      if (e){ e.status='rest'; saveState(); render(); toast(e.name+' dam olishga chiqdi'); }
+    });
+  });
+  root.querySelectorAll('[data-activate]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = parseInt(b.getAttribute('data-activate'));
+      var e = state.employees.find(function(x){return x.id===id;});
+      if (e){ e.status='active'; saveState(); render(); toast(e.name+' faollashtirildi'); }
+    });
+  });
+  root.querySelectorAll('[data-fire]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = parseInt(b.getAttribute('data-fire'));
+      var e = state.employees.find(function(x){return x.id===id;});
+      if (e && confirm(e.name+' ni bo\'shatishni xohlaysizmi?')){
+        e.status='fired'; saveState(); render(); toast(e.name+' bo\'shatildi');
+      }
+    });
+  });
+  root.querySelectorAll('[data-delete]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var id = parseInt(b.getAttribute('data-delete'));
+      var e = state.employees.find(function(x){return x.id===id;});
+      if (e && confirm(e.name+' ni butunlay o\'chirishni xohlaysizmi?')){
+        state.employees = state.employees.filter(function(x){return x.id!==id;});
+        saveState(); render(); toast('Xodim o\'chirildi');
+      }
+    });
+  });
+
+  var hireBtn = document.getElementById('btnHire');
+  if (hireBtn){
+    hireBtn.addEventListener('click', function(){
+      var name = document.getElementById('hrName').value.trim();
+      var role = document.getElementById('hrRole').value;
+      var salary = parseFloat(document.getElementById('hrSalary').value);
+      var phone = document.getElementById('hrPhone').value.trim();
+      if (!name || !salary || salary<=0){
+        toast('Ism va oylikni kiriting');
+        return;
+      }
+      state.employees.push({
+        id: state.nextEmpId++,
+        name: name,
+        role: role,
+        salary: salary,
+        phone: phone || '-',
+        status: 'active'
+      });
+      saveState();
+      hrTab = 'list';
+      toast(name+' ishga olindi');
+      render();
+    });
+  }
+}
+
+render();
+
+setInterval(function(){
+  if (currentRole==='chef' || currentRole==='boss') render();
+}, 30000);
+
+})();
+</script>
+</body>
+</html>
